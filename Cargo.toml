@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+[package]
+name = "opensmtpd-filter-qdgrey"
+version = "1.0.0"
+edition = "2024"
+rust-version = "1.85"
+license = "GPL-3.0-or-later"
+authors = ["Alexander A. Klimov <a@kli.mov>"]
+
+[build-dependencies]
+bindgen = "0.72"
+pkg-config = "0.3"
