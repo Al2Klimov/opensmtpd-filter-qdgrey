@@ -29,12 +29,6 @@ fn main() {
         .allowlist_var("REDIS_REPLY_.*")
         .allowlist_var("EVP_MAX_MD_SIZE");
 
-    if env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("openbsd") {
-        builder = builder
-            .allowlist_function("pledge")
-            .allowlist_function("unveil");
-    }
-
     for path in hiredis.include_paths.iter().chain(&crypto.include_paths) {
         builder = builder.clang_arg(format!("-I{}", path.display()));
     }

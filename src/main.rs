@@ -1,11 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 mod ffi;
-mod hardening;
 mod key;
 mod redis;
 
-use hardening::hardening;
 use redis::{Addr, Redis};
 use std::collections::HashMap;
 use std::env::args;
@@ -97,7 +95,6 @@ fn main() {
         }
     };
 
-    hardening(&addr);
     let mut rds = Redis::new(addr);
 
     log(
