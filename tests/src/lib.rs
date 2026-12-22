@@ -8,7 +8,7 @@ mod tests {
     use std::thread;
     use std::time::Duration;
 
-    const BINARY: &str = "../opensmtpd-filter-qdgrey";
+    const BINARY: &str = "../target/debug/opensmtpd-filter-qdgrey";
     const REDIS_ADDR: &str = "localhost:6379";
     const TIMEOUT: Duration = Duration::from_secs(5);
     // 7 days in seconds (604800) minus a small buffer for test timing
