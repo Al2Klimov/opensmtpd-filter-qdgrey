@@ -11,20 +11,16 @@ on:
 jobs:
   test:
     name: Integration Test
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     permissions:
       contents: read
 
-    services:
-      redis:
-        image: redis
-        ports:
-          - 6379:6379
-        options: >-
-          --health-cmd "redis-cli ping"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - ubuntu-latest
+          - macos-latest
 
     steps:
       - uses: actions/checkout@v7
@@ -33,9 +29,46 @@ jobs:
         with:
           toolchain: stable
 
-      - run: sudo apt-get update && sudo apt-get install -y libhiredis-dev libssl-dev libclang-dev pkg-config
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libhiredis-dev libssl-dev libclang-dev pkg-config redis-server
+
+      - if: runner.os == 'macOS'
+        run: |
+          brew install hiredis openssl@3 pkg-config redis
+          echo "PKG_CONFIG_PATH=$(brew --prefix openssl@3)/lib/pkgconfig" >> "$GITHUB_ENV"
+
+      - if: runner.os == 'Linux'
+        run: sudo systemctl start redis-server
+
+      - if: runner.os == 'macOS'
+        run: brew services start redis
+
+      - run: |
+          for i in $(seq 30); do redis-cli ping && break; sleep 1; done
 
       - run: cargo build
       - run: cargo test
 
       - run: cd tests && cargo test -- --test-threads=1
+
+  nix:
+    name: Nix Build
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
+
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - ubuntu-latest
+          - macos-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: cachix/install-nix-action@v31
+        with:
+          nix_path: nixpkgs=channel:nixos-unstable
+
+      - run: nix-build -E 'with import <nixpkgs> { }; callPackage ./package.nix { }'
